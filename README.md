@@ -33,6 +33,15 @@ python app.py
 ```
 브라우저에서 http://127.0.0.1:5000 을 여세요.
 
+## exe로 만들기 (Windows)
+`build_exe.bat`을 더블클릭하면 `dist\TodoApp.exe`가 만들어집니다 (파이썬 없는 PC에서도 실행 가능).
+
+- 실행하면 콘솔 창이 뜨고 브라우저가 자동으로 열립니다. 콘솔 창을 닫으면 종료됩니다.
+- 할 일 데이터는 **exe와 같은 폴더의 `todo.db`**에 저장됩니다. exe를 옮길 때 같이 옮기세요.
+- 5000번 포트를 이미 쓰고 있으면(예: `python app.py` 실행 중) 다른 빈 포트로 열립니다.
+- `TodoApp.exe --no-browser`로 실행하면 브라우저를 자동으로 열지 않습니다.
+- exe 관련 파일(`desktop.py`, `build_exe.bat`)은 웹 실행(`python app.py`)에 영향을 주지 않습니다.
+
 ## 구조
 ```
 app.py               # Flask 앱 (라우트 + DB)
@@ -40,4 +49,7 @@ templates/base.html  # 공통 레이아웃 + 상단 탭
 templates/index.html # 할 일 목록 화면
 templates/history.html # 완료 내역 화면
 static/style.css     # 스타일
+requirements.txt     # 패키지 (Flask, exe 빌드용 PyInstaller)
+desktop.py           # exe 실행용 진입점 (DB 위치, 브라우저 자동 열기)
+build_exe.bat        # exe 빌드 스크립트
 ```
