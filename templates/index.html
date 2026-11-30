@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>할 일 목록</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% macro options(priority=2, due_date=None, repeat='none') %}
+    <label>우선순위
+      <select name="priority">
+        {% for value, label in PRIORITIES.items() %}
+          <option value="{{ value }}" {{ 'selected' if value == priority }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>마감일
+      <input type="date" name="due_date" value="{{ due_date or '' }}">
+    </label>
+    <label>반복
+      <select name="repeat">
+        {% for value, label in REPEATS.items() %}
+          <option value="{{ value }}" {{ 'selected' if value == repeat }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endmacro %}
+
+  <main class="card">
+    <h1>할 일 목록</h1>
+
+    <form class="add" action="{{ url_for('add', filter=current) }}" method="post">
+      <div class="row">
+        <input name="title" placeholder="할 일을 입력하세요" maxlength="200" autofocus required>
+        <button type="submit">추가</button>
+      </div>
+      <div class="opts">{{ options() }}</div>
+    </form>
+
+    <nav class="filters">
+      {% for key, label in [('all', '전체'), ('active', '진행 중'), ('done', '완료')] %}
+        <a href="{{ url_for('index', filter=key) }}" class="{{ 'on' if current == key }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if todos %}
+      <ul class="list">
+        {% for todo in todos %}
+          <li class="{{ 'done' if todo.done }}">
+            {% if edit_id == todo.id %}
+              <form class="edit" action="{{ url_for('edit', todo_id=todo.id, filter=current) }}" method="post">
+                <div class="row">
+                  <input name="title" value="{{ todo.title }}" maxlength="200" autofocus required>
+                  <button type="submit">저장</button>
+                  <a href="{{ url_for('index', filter=current) }}">취소</a>
+                </div>
+                <div class="opts">{{ options(todo.priority, todo.due_date, todo.repeat) }}</div>
+              </form>
+            {% else %}
+              <form action="{{ url_for('toggle', todo_id=todo.id, filter=current) }}" method="post">
+                <button class="check" type="submit" aria-label="완료 전환">{{ '✓' if todo.done else '' }}</button>
+              </form>
+
+              <div class="body">
+                <span class="title">{{ todo.title }}</span>
+                <div class="meta">
+                  <span class="badge p{{ todo.priority }}">{{ PRIORITIES[todo.priority] }}</span>
+                  {% set due = todo.due_date | due_label %}
+                  {% if due %}
+                    <span class="due {{ due[1] if not todo.done }}" title="{{ todo.due_date }}">📅 {{ due[0] }}</span>
+                  {% endif %}
+                  {% if todo.repeat != 'none' %}
+                    <span class="repeat">🔁 {{ REPEATS[todo.repeat] }}</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <a class="icon" href="{{ url_for('index', filter=current, edit=todo.id) }}" title="수정">✎</a>
+              <form action="{{ url_for('delete', todo_id=todo.id, filter=current) }}" method="post">
+                <button class="icon" type="submit" title="삭제">✕</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">
+        {% if total == 0 %}아직 할 일이 없어요. 위에서 추가해 보세요!{% else %}이 목록에 해당하는 항목이 없어요.{% endif %}
+      </p>
+    {% endif %}
+
+    <footer>
+      <span>남은 할 일 {{ remaining }}개 / 전체 {{ total }}개</span>
+      {% if total - remaining > 0 %}
+        <form action="{{ url_for('clear_done', filter=current) }}" method="post">
+          <button class="link" type="submit">완료 항목 지우기</button>
+        </form>
+      {% endif %}
+    </footer>
+  </main>
+</body>
+</html>
