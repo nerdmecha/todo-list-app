@@ -1,13 +1,7 @@
-<!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>할 일 목록</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  {% macro options(priority=2, due_date=None, repeat='none') %}
+{% extends "base.html" %}
+
+{% block content %}
+  {% macro options(priority=2, due_date=None, repeat='none', rule=rule_fields()) %}
     <label>우선순위
       <select name="priority">
         {% for value, label in PRIORITIES.items() %}
@@ -19,15 +13,55 @@
       <input type="date" name="due_date" value="{{ due_date or '' }}">
     </label>
     <label>반복
-      <select name="repeat">
+      <select name="repeat" class="repeat-select">
         {% for value, label in REPEATS.items() %}
           <option value="{{ value }}" {{ 'selected' if value == repeat }}>{{ label }}</option>
         {% endfor %}
       </select>
     </label>
+
+    <div class="rule" data-for="weekly" {{ 'hidden' if repeat != 'weekly' }}>
+      <span class="rule-label">요일</span>
+      {% for name in WEEKDAYS %}
+        <label class="wd">
+          <input type="checkbox" name="weekdays" value="{{ loop.index0 }}" {{ 'checked' if loop.index0 in rule.weekdays }}>
+          <span>{{ name }}</span>
+        </label>
+      {% endfor %}
+      <span class="hint">선택 안 하면 마감일의 요일</span>
+    </div>
+
+    <div class="rule" data-for="monthly" {{ 'hidden' if repeat != 'monthly' }}>
+      <label>날짜
+        <select name="month_day">
+          <option value="">마감일과 같은 날</option>
+          {% for d in range(1, 31) %}
+            <option value="{{ d }}" {{ 'selected' if rule.month_day == d }}>{{ d }}일</option>
+          {% endfor %}
+          <option value="31" {{ 'selected' if rule.month_day == 31 }}>말일</option>
+        </select>
+      </label>
+      <span class="hint">그 날짜가 없는 달은 말일</span>
+    </div>
+
+    <div class="rule" data-for="yearly" {{ 'hidden' if repeat != 'yearly' }}>
+      <label>날짜
+        <select name="year_month">
+          <option value="">마감일 기준</option>
+          {% for m in range(1, 13) %}
+            <option value="{{ m }}" {{ 'selected' if rule.year_month == m }}>{{ m }}월</option>
+          {% endfor %}
+        </select>
+        <select name="year_day">
+          <option value="">-</option>
+          {% for d in range(1, 32) %}
+            <option value="{{ d }}" {{ 'selected' if rule.year_day == d }}>{{ d }}일</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
   {% endmacro %}
 
-  <main class="card">
     <h1>할 일 목록</h1>
 
     <form class="add" action="{{ url_for('add', filter=current) }}" method="post">
@@ -38,11 +72,18 @@
       <div class="opts">{{ options() }}</div>
     </form>
 
-    <nav class="filters">
-      {% for key, label in [('all', '전체'), ('active', '진행 중'), ('done', '완료')] %}
-        <a href="{{ url_for('index', filter=key) }}" class="{{ 'on' if current == key }}">{{ label }}</a>
-      {% endfor %}
-    </nav>
+    <div class="toolbar">
+      <nav class="filters">
+        {% for key, label in [('all', '전체'), ('active', '진행 중'), ('done', '완료')] %}
+          <a href="{{ url_for('index', filter=key) }}" class="{{ 'on' if current == key }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <nav class="sort" aria-label="정렬">
+        {% for key, label in sorts.items() %}
+          <a href="{{ url_for('index', filter=current, sort=key) }}" class="{{ 'on' if sort == key }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
 
     {% if todos %}
       <ul class="list">
@@ -55,7 +96,7 @@
                   <button type="submit">저장</button>
                   <a href="{{ url_for('index', filter=current) }}">취소</a>
                 </div>
-                <div class="opts">{{ options(todo.priority, todo.due_date, todo.repeat) }}</div>
+                <div class="opts">{{ options(todo.priority, todo.due_date, todo.repeat, rule_fields(todo)) }}</div>
               </form>
             {% else %}
               <form action="{{ url_for('toggle', todo_id=todo.id, filter=current) }}" method="post">
@@ -71,7 +112,7 @@
                     <span class="due {{ due[1] if not todo.done }}" title="{{ todo.due_date }}">📅 {{ due[0] }}</span>
                   {% endif %}
                   {% if todo.repeat != 'none' %}
-                    <span class="repeat">🔁 {{ REPEATS[todo.repeat] }}</span>
+                    <span class="repeat">🔁 {{ repeat_label(todo) }}</span>
                   {% endif %}
                 </div>
               </div>
@@ -94,10 +135,21 @@
       <span>남은 할 일 {{ remaining }}개 / 전체 {{ total }}개</span>
       {% if total - remaining > 0 %}
         <form action="{{ url_for('clear_done', filter=current) }}" method="post">
-          <button class="link" type="submit">완료 항목 지우기</button>
+          <button class="link" type="submit" title="완료한 항목을 목록에서 치우고 완료 내역으로 보냅니다">완료 항목 정리</button>
         </form>
       {% endif %}
     </footer>
-  </main>
-</body>
-</html>
+  <script>
+    // 반복 종류에 맞는 세부 설정(요일/날짜)만 보이게
+    document.querySelectorAll(".repeat-select").forEach(function (sel) {
+      var form = sel.closest("form");
+      function sync() {
+        form.querySelectorAll(".rule").forEach(function (el) {
+          el.hidden = el.dataset.for !== sel.value;
+        });
+      }
+      sel.addEventListener("change", sync);
+      sync();
+    });
+  </script>
+{% endblock %}

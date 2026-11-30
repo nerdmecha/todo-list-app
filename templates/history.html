@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}완료 내역 · 할 일 목록{% endblock %}
+
+{% block content %}
+  <h1>완료 내역</h1>
+
+  <section class="stats">
+    <div><strong>{{ stats.today }}</strong><span>오늘 완료</span></div>
+    <div><strong>{{ stats.week }}</strong><span>최근 7일</span></div>
+    <div><strong>{{ stats.total }}</strong><span>전체 완료</span></div>
+    <div>
+      <strong>{{ stats.on_time ~ '%' if stats.on_time is not none else '–' }}</strong>
+      <span>기한 내 완료율</span>
+    </div>
+  </section>
+
+  <nav class="filters">
+    {% for key, label in periods.items() %}
+      <a href="{{ url_for('history', period=key) }}" class="{{ 'on' if period == key }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if groups %}
+    {% for heading, items in groups %}
+      <h2 class="day">{{ heading }} <span>{{ items | length }}개</span></h2>
+      <ul class="list history">
+        {% for todo in items %}
+          <li>
+            <span class="time">{{ todo.completed_at[11:16] if todo.completed_at else '' }}</span>
+            <div class="body">
+              <span class="title">{{ todo.title }}</span>
+              <div class="meta">
+                <span class="badge p{{ todo.priority }}">{{ PRIORITIES[todo.priority] }}</span>
+                {% if todo.due_date %}
+                  {% set late = days_late(todo) %}
+                  <span class="due {{ 'overdue' if late }}">📅 마감 {{ todo.due_date[5:] | replace('-', '/') }}{% if late %} · {{ late }}일 늦음{% endif %}</span>
+                {% endif %}
+                {% if todo.repeat != 'none' %}
+                  <span class="repeat">🔁 {{ repeat_label(todo) }}</span>
+                {% endif %}
+              </div>
+            </div>
+            <form action="{{ url_for('toggle', todo_id=todo.id, **{'from': 'history', 'period': period}) }}" method="post">
+              <button class="icon" type="submit" title="완료 취소 (할 일 목록으로 되돌리기)">↩</button>
+            </form>
+            <form action="{{ url_for('delete', todo_id=todo.id, **{'from': 'history', 'period': period}) }}" method="post">
+              <button class="icon" type="submit" title="내역에서 삭제">✕</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  {% else %}
+    <p class="empty">이 기간에 완료한 항목이 없어요.</p>
+  {% endif %}
+
+  {% if stats.total %}
+    <footer>
+      <span>완료 항목은 ‘완료 항목 정리’를 해도 여기에 남아요.</span>
+      <form action="{{ url_for('clear_history', **{'from': 'history', 'period': period}) }}" method="post"
+            onsubmit="return confirm('완료 내역 {{ stats.total }}개를 모두 영구 삭제할까요?');">
+        <button class="link" type="submit">내역 전체 삭제</button>
+      </form>
+    </footer>
+  {% endif %}
+{% endblock %}

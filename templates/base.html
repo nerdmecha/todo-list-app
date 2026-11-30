@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}할 일 목록{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="card">
+    <nav class="tabs">
+      <a href="{{ url_for('index') }}" class="{{ 'on' if request.endpoint == 'index' }}">할 일</a>
+      <a href="{{ url_for('history') }}" class="{{ 'on' if request.endpoint == 'history' }}">완료 내역</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

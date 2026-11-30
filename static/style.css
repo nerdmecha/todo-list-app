@@ -146,3 +146,104 @@ footer {
 }
 .link { background: none; color: #6b7280; padding: 0; }
 .link:hover { background: none; color: #ef4444; text-decoration: underline; }
+
+/* ---------- 상단 탭 ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: -8px 0 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.tabs a {
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  text-decoration: none;
+  color: #6b7280;
+  border-bottom: 2px solid transparent;
+}
+.tabs a.on { color: #4f46e5; border-bottom-color: #6366f1; font-weight: 600; }
+
+/* ---------- 완료 내역 ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.stats div {
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.stats strong { display: block; font-size: 1.4rem; color: #111827; }
+.stats span { font-size: .78rem; color: #6b7280; }
+
+h2.day {
+  margin: 20px 0 4px;
+  font-size: .9rem;
+  color: #374151;
+}
+h2.day span { font-weight: normal; color: #9ca3af; margin-left: 4px; }
+
+.history .time {
+  width: 42px;
+  flex: none;
+  font-size: .8rem;
+  color: #9ca3af;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- 필터 + 정렬 줄 ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+.toolbar .filters { margin: 0; }
+.sort { display: flex; gap: 2px; font-size: .82rem; }
+.sort a {
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #9ca3af;
+}
+.sort a::before { content: "↕ "; opacity: 0; }
+.sort a.on { color: #374151; font-weight: 600; background: #f3f4f6; }
+.sort a.on::before { opacity: 1; }
+
+/* ---------- 반복 세부 설정 ---------- */
+.rule {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.rule[hidden] { display: none; }
+.rule select + select { margin-left: 4px; }
+.rule-label { margin-right: 2px; }
+.hint { font-size: .78rem; color: #9ca3af; margin-left: 4px; }
+
+.wd { position: relative; cursor: pointer; }
+.wd input { position: absolute; opacity: 0; pointer-events: none; }
+.wd span {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  line-height: 28px;
+  text-align: center;
+  border: 1px solid #d1d5db;
+  border-radius: 50%;
+  color: #374151;
+  user-select: none;
+}
+.wd:hover span { border-color: #6366f1; }
+.wd input:checked + span { background: #6366f1; border-color: #6366f1; color: #fff; }
+.wd input:focus-visible + span { outline: 2px solid #6366f1; outline-offset: 2px; }
